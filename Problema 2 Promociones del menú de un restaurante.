@@ -1,0 +1,172 @@
+# ==============================================================================
+# UNAD - UNIVERSIDAD NACIONAL ABIERTA Y A DISTANCIA
+# CURSO: FUNDAMENTOS DE PROGRAMACIÓN (CÓDIGO 213022)
+# FASE 5: EVALUACIÓN FINAL POA - PROGRAMACIÓN ESTRUCTURADA
+# ESTUDIANTE: Miguel Ángel Garnica
+# PROBLEMA SELECCIONADO: Problema 2 - Promociones del Menú de un Restaurante
+# ==============================================================================
+
+def evaluar_descuento_producto(categoria, precio_base):
+    """
+    Función modular que evalúa si un producto aplica para el 15% de descuento
+    según las reglas de negocio establecidas:
+    - Plato Fuerte : > $41,000
+    - Sopa         : > $15,000
+    - Postre       : > $11,000
+    - Jugo         : < $4,000
+    """
+    PORCENTAJE_DESCUENTO = 0.15
+    cat = categoria.strip().lower()
+    aplica_descuento = False
+
+    if cat == "plato fuerte" and precio_base > 41000:
+        aplica_descuento = True
+    elif cat == "sopa" and precio_base > 15000:
+        aplica_descuento = True
+    elif cat == "postre" and precio_base > 11000:
+        aplica_descuento = True
+    elif cat == "jugo" and precio_base < 4000:  # Condición de menor costo
+        aplica_descuento = True
+
+    if aplica_descuento:
+        monto_descuento = precio_base * PORCENTAJE_DESCUENTO
+        precio_final = precio_base - monto_descuento
+    else:
+        monto_descuento = 0.0
+        precio_final = precio_base
+
+    return precio_final, monto_descuento, aplica_descuento
+
+
+def mostrar_informe_matriz(matriz_menu):
+    """Muestra el reporte general recorriendo la matriz completa mediante bucle for."""
+    print("\n" + "=" * 88)
+    print("         INFORME GENERAL DE PROMOCIONES - MATRIZ COMPLETA DE PRODUCTOS")
+    print("=" * 88)
+    print(f"{'#':<3} | {'PRODUCTO':<20} | {'CATEGORÍA':<14} | {'PRECIO BASE':<12} | {'ESTADO PROMOCIÓN':<16} | {'PRECIO FINAL':<12}")
+    print("-" * 88)
+
+    total_descuentos = 0.0
+    productos_con_descuento = 0
+
+    for i, producto in enumerate(matriz_menu, 1):
+        nombre, categoria, precio_base = producto
+        precio_final, monto_desc, aplica = evaluar_descuento_producto(categoria, precio_base)
+
+        if aplica:
+            estado_str = "15% Descuento"
+            productos_con_descuento += 1
+            total_descuentos += monto_desc
+        else:
+            estado_str = "Precio Normal"
+
+        print(f"{i:<3} | {nombre:<20} | {categoria:<14} | ${precio_base:>11,.2f} | {estado_str:<16} | ${precio_final:>11,.2f}")
+
+    print("-" * 88)
+    print(f"Total productos en matriz    : {len(matriz_menu)}")
+    print(f"Productos con 15% descuento  : {productos_con_descuento}")
+    print(f"Ahorro total otorgado       : ${total_descuentos:,.2f} COP")
+    print("=" * 88 + "\n")
+
+
+def probar_varios_platos_interactivo(matriz_menu):
+    """Permite al usuario seleccionar múltiples platos separados por comas o espacios."""
+    print("\n--- SELECCIÓN MÚLTIPLE DE PLATOS ---")
+    for i, producto in enumerate(matriz_menu, 1):
+        nombre, categoria, precio_base = producto
+        print(f"  {i}. {nombre} ({categoria}) - ${precio_base:,.2f} COP")
+
+    print("\n💡 Instrucción: Escriba los números de los platos separados por comas (ejemplo: 1, 4, 5)")
+    entrada = input("Ingrese su selección de platos: ").strip()
+
+    if not entrada:
+        print("\n❌ No ingresó ninguna opción.\n")
+        return
+
+    # Limpiar y separar la entrada por comas o espacios
+    elementos = entrada.replace(",", " ").split()
+    indices_validos = []
+
+    for num in elementos:
+        if num.isdigit():
+            idx = int(num)
+            if 1 <= idx <= len(matriz_menu):
+                indices_validos.append(idx - 1)
+            else:
+                print(f"⚠️ El número {idx} está fuera del rango (1-8) y será ignorado.")
+        else:
+            print(f"⚠️ '{num}' no es un número válido y será ignorado.")
+
+    if not indices_validos:
+        print("\n❌ No se seleccionó ningún plato válido.\n")
+        return
+
+    # Procesar el pedido múltiple
+    print("\n" + "=" * 86)
+    print("                    RESUMEN DE SU PEDIDO Y DESCUENTOS APLICADOS")
+    print("=" * 86)
+    print(f"{'PRODUCTO':<20} | {'CATEGORÍA':<14} | {'PRECIO BASE':<12} | {'ESTADO PROMOCIÓN':<16} | {'PRECIO FINAL':<12}")
+    print("-" * 86)
+
+    subtotal_base = 0.0
+    total_descuentos = 0.0
+    total_pagar = 0.0
+
+    for idx in indices_validos:
+        nombre, categoria, precio_base = matriz_menu[idx]
+        precio_final, monto_desc, aplica = evaluar_descuento_producto(categoria, precio_base)
+
+        subtotal_base += precio_base
+        total_descuentos += monto_desc
+        total_pagar += precio_final
+
+        if aplica:
+            estado_str = "15% Descuento"
+        else:
+            estado_str = "Precio Normal"
+
+        print(f"{nombre:<20} | {categoria:<14} | ${precio_base:>11,.2f} | {estado_str:<16} | ${precio_final:>11,.2f}")
+
+    print("-" * 86)
+    print(f"Platos seleccionados        : {len(indices_validos)}")
+    print(f"Subtotal precio de lista    : ${subtotal_base:,.2f} COP")
+    print(f"Ahorro total por promoción  : -${total_descuentos:,.2f} COP")
+    print(f"GRAN TOTAL A PAGAR          : ${total_pagar:,.2f} COP")
+    print("=" * 86 + "\n")
+
+
+def menu_principal():
+    matriz_menu = [
+        ["Bandeja paisa", "Plato Fuerte", 42000.0],
+        ["Sobrebarriga", "Plato Fuerte", 39000.0],
+        ["Sancocho", "Sopa", 15000.0],
+        ["Mondongo", "Sopa", 16000.0],
+        ["Lulo", "Jugo", 3000.0],
+        ["Fresa con leche", "Jugo", 4500.0],
+        ["Tres Leches", "Postre", 10000.0],
+        ["Cheesecake", "Postre", 12000.0]
+    ]
+
+    while True:
+        print("========================================================")
+        print("     MENÚ PRINCIPAL - SISTEMA DE PROMOCIONES RESTAURANTE")
+        print("========================================================")
+        print("  1. Ver informe completo de la matriz (Todos los platos)")
+        print("  2. Elegir y probar VARIOS PLATOS a la vez (Interactivo)")
+        print("  3. Salir")
+
+        opcion = input("\nSeleccione una opción (1-3): ").strip()
+
+        if opcion == "1":
+            mostrar_informe_matriz(matriz_menu)
+        elif opcion == "2":
+            probar_varios_platos_interactivo(matriz_menu)
+        elif opcion == "3":
+            print("\n¡Gracias por utilizar el sistema de promociones! Hasta luego.\n")
+            break
+        else:
+            print("\n❌ Opción no válida. Por favor digite 1, 2 o 3.\n")
+
+
+if __name__ == "__main__":
+    menu_principal()
